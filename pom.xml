@@ -6,7 +6,7 @@
 
     <groupId>com.example</groupId>
     <artifactId>fool_game</artifactId>
-    <version>v0.1.0</version>
+    <version>v0.1.1</version>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>

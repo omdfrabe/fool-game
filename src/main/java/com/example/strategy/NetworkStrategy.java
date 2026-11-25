@@ -14,12 +14,10 @@ import com.example.model.Hand;
 import com.example.model.Table;
 
 public class NetworkStrategy implements PlayerStrategy {
-    private Socket clientSocket;
     private final BufferedReader in;
     private final PrintWriter out;
 
     public NetworkStrategy(Socket clientSocket) throws IOException {
-        this.clientSocket = clientSocket;
         this.in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8));
         this.out = new PrintWriter(new OutputStreamWriter(clientSocket.getOutputStream(), StandardCharsets.UTF_8), true);
     }
@@ -28,7 +26,7 @@ public class NetworkStrategy implements PlayerStrategy {
     public int chooseAttackCard(Hand hand, Card trumpCard, Deck deck, Table table) {
         while (true) {
             if (table.getSize() > 0) {
-              out.println(table.getTable());  
+              multiLine(table.getTable().toString());  
             }
             multiLine(
                 "Trump of current game: " + trumpCard.getSuit() + ". There are " + deck.getSize() + " cards left in the deck. (The last is " + trumpCard + ".)" +
@@ -68,7 +66,7 @@ public class NetworkStrategy implements PlayerStrategy {
     public int chooseDefenseCard(Hand hand, Card attackCard, Card trumpCard, Deck deck, Table table) {
         while (true) {
             if (table.getSize() > 0) {
-              out.println(table.getTable());  
+              multiLine(table.getTable().toString());  
             }
             multiLine(
                 "Trump of current game: " + trumpCard.getSuit() + ". There are " + deck.getSize() + "cards left in the deck. (The last is " + trumpCard + ".)" +
