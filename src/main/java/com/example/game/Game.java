@@ -16,7 +16,7 @@ public class Game {
     private Deck deck;
     private Card trumpCard;
     private int attackerIndex, defenderIndex;
-    private Player winner;   
+    private Player fool;   
 
     public Game(List<Player>players, Consumer<String>broadcaster) {
         this.players = new ArrayList<>(players);
@@ -50,10 +50,10 @@ public class Game {
 
     public void startGame() {
         prepareGame();
-        while (winner == null) {
+        while (fool == null) {
             playRound();
         }
-        broadcaster.accept(String.format("Winner is %s!\n", winner.getName()));
+        broadcaster.accept(String.format("The fool is %s!\n", fool.getName()));
     }
 
     private void prepareGame() {
@@ -85,7 +85,7 @@ public class Game {
             while (passedInRow < throwers.size() && table.getSize() < maxCards) {
                 Player currentThrower = throwers.get(indexThrowers);
                 if (currentThrower.getHand().getSize() == 0) {
-                    checkWinner();
+                    checkFool();
                     broadcaster.accept(String.format("%s has no cards, he passed!\n", currentThrower.getName()));    
                     passedInRow++;
                     indexThrowers = (indexThrowers + 1) % throwers.size();
@@ -102,7 +102,7 @@ public class Game {
                     indexThrowers = (indexThrowers + 1) % throwers.size();
                 }
                 else {
-                    if (checkWinner()) {
+                    if (checkFool()) {
                         return;
                     }
                     passedInRow = 0;
@@ -116,7 +116,7 @@ public class Game {
                     isDefending = false;
                     break;
                 }
-                if (checkWinner()) {
+                if (checkFool()) {
                     return;
                 }
             }
@@ -135,7 +135,7 @@ public class Game {
         if (deck.getSize() > 0) {
             refilHands();
         }
-        checkWinner();
+        checkFool();
         attackerIndex = (attackerIndex + (isDefending ? 1 : 2)) % players.size();
         updateDefender();    
     }
@@ -173,16 +173,20 @@ public class Game {
         return false;
     }
 
-    private boolean checkWinner() {
+    private boolean checkFool() {
         if (deck.getSize() == 0) {
             for (Player player : players) {
                 if (!player.hasCards()) {
-                    this.winner = player;
-                    break;
+                    broadcaster.accept(String.format("%s run out of cards, he left!", player.getName()));
                 }
             }
+            players.removeIf(player -> !player.hasCards()); 
+            if (players.size() == 1) {
+                this.fool = players.get(0);
+                return true;
+            } 
         }
-        return winner != null;
+        return fool != null;
     }
 
     private List<Player> getThrowers() {
@@ -210,7 +214,7 @@ public class Game {
                 attacker.playCard(attacker.getHand().getCards().indexOf(attackCard));
                 table.addAttackCard(attackCard);
                 broadcaster.accept(String.format("%s attacks %s with %s.\n",attacker.getName(), defender.getName(), attackCard));
-                checkWinner();
+                checkFool();
                 return attackCard;
             }
             broadcaster.accept("You can only attack with rank already on the table!");
@@ -227,7 +231,7 @@ public class Game {
                 defender.playCard(defender.getHand().getCards().indexOf(defenseCard));
                 table.addDefenseCard(attackCard, defenseCard);
                 broadcaster.accept(String.format("%s defends %s with %s.\n", defender.getName(), attackCard, defenseCard));
-                checkWinner();
+                checkFool();
                 return true;
             }
             broadcaster.accept("The card can not beat attacker card!");

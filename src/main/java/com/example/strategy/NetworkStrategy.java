@@ -69,7 +69,7 @@ public class NetworkStrategy implements PlayerStrategy {
               multiLine(table.getTable().toString());  
             }
             multiLine(
-                "Trump of current game: " + trumpCard.getSuit() + ". There are " + deck.getSize() + "cards left in the deck. (The last is " + trumpCard + ".)" +
+                "Trump of current game: " + trumpCard.getSuit() + ". There are " + deck.getSize() + " cards left in the deck. (The last is " + trumpCard + ".)" +
                 "\n" + hand
             );
             out.println("ASK:Enter card you will defend (if impossible type \"T\"): ");
