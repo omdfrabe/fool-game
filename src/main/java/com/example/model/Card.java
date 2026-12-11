@@ -1,12 +1,12 @@
 package com.example.model;
 
 public class Card {
-    private final String RESET = "\u001B[0m";
+    private static final String RESET = "\u001B[0m";
 
     private final Suit suit;
-    private final int rank;
+    private final Rank rank;
 
-    public Card(int rank, Suit suit) {
+    public Card(Rank rank, Suit suit) {
         this.rank = rank;
         this.suit = suit;
     }
