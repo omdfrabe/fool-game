@@ -100,4 +100,8 @@ public class Table {
         }    
         return ranks;
     }
+
+    public Map<Card, Card> getCards() {
+        return new LinkedHashMap<>(tableCards);
+    }
 }

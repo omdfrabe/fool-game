@@ -1,5 +1,6 @@
 package com.example.model;
 
+import com.example.network.Protocol;
 import com.example.strategy.PlayerStrategy;
 
 import java.util.List;
@@ -60,6 +61,14 @@ public class Player {
 
     public boolean hasCards() {
         return hand.getSize() > 0;
+    }
+
+    public void onGameStatusUpdate(Protocol.GameState state) {
+
+    }
+
+    public void sendState(Protocol.GameState state) {
+        strategy.onStateUpdate(state);
     }
 }
 

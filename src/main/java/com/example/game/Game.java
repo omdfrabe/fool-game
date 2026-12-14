@@ -1,11 +1,13 @@
 package com.example.game;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
 import com.example.model.*;
+import com.example.network.Protocol;
 
 public class Game {
     private final Random random = new Random();
@@ -57,17 +59,18 @@ public class Game {
     }
 
     private void prepareGame() {
-        deck.generateDeck();
+        deck.generateDeck(DeckType.STANDARD);
         deck.shuffleDeck();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 6; i++) {
             for (Player player : players) {
-                for (int j = 0; j < 2; j++) {
+                if (deck.getSize() > 0) {
                     player.takeCard(deck.dealCard());
                 }
             }
         }
         this.trumpCard = deck.drawTrump();
         findAttacker();
+        broadcastState("ATTACK");
     }
 
     private void playRound() {
@@ -135,9 +138,21 @@ public class Game {
         if (deck.getSize() > 0) {
             refilHands();
         }
-        checkFool();
-        attackerIndex = (attackerIndex + (isDefending ? 1 : 2)) % players.size();
-        updateDefender();    
+        int startOffset = isDefending ? 1 : 2;
+        Player nextAttacker = null;
+        for (int i = 0; i < players.size(); i++) {
+            Player candidate = players.get((attackerIndex + startOffset + i) % players.size());
+            if (candidate.hasCards()) {
+                nextAttacker = candidate;
+                break;
+            }
+        }
+        if (checkFool()) {
+            return;
+        }
+        attackerIndex = players.indexOf(nextAttacker);
+        updateDefender();
+        broadcastState("ATTACK");    
     }
 
     private void refilHands() {
@@ -213,6 +228,7 @@ public class Game {
             if (canAttack(attackCard)) {
                 attacker.playCard(attacker.getHand().getCards().indexOf(attackCard));
                 table.addAttackCard(attackCard);
+                broadcastState("DEFEND");
                 broadcaster.accept(String.format("%s attacks %s with %s.\n",attacker.getName(), defender.getName(), attackCard));
                 checkFool();
                 return attackCard;
@@ -230,11 +246,48 @@ public class Game {
             if (canBeat(attackCard, defenseCard)) {
                 defender.playCard(defender.getHand().getCards().indexOf(defenseCard));
                 table.addDefenseCard(attackCard, defenseCard);
+                broadcastState(table.isAllDefended() ? "THROW_IN" : "DEFEND");
                 broadcaster.accept(String.format("%s defends %s with %s.\n", defender.getName(), attackCard, defenseCard));
                 checkFool();
                 return true;
             }
             broadcaster.accept("The card can not beat attacker card!");
         }    
+    }
+
+    private void broadcastState(String activePhase) {
+        for (int i = 0; i < players.size(); i++) {
+            Player target = players.get(i);
+
+            List<Integer>opponentsCounts = new ArrayList<>();
+            for (int offset = 1; offset < players.size(); offset++) {
+                Player opponent = players.get((i + offset) % players.size());
+                opponentsCounts.add(opponent.getHand().getSize());
+            }
+            String playerPhase = "WAIT";
+            if (i == defenderIndex && activePhase.equals("DEFEND")) {
+                playerPhase = "DEFEND";
+            }
+            else if (i == attackerIndex && activePhase.equals("ATTACK")) {
+                playerPhase = "ATTACK";
+            }
+            else if (i != defenderIndex && activePhase.equals("THROW_IN")) {
+                playerPhase = "THROW_IN";
+            }
+
+            Card visibleTrump = (deck.getSize() > 0) ? trumpCard : null;
+
+            Protocol.GameState state = new Protocol.GameState(
+                new ArrayList<>(target.getHand().getCards()),
+                new LinkedHashMap<>(table.getCards()),
+                visibleTrump,
+                trumpCard.getSuit(),
+                deck.getSize(),
+                opponentsCounts,
+                playerPhase
+            );
+
+            target.onGameStatusUpdate(state);
+        }
     }
 }

@@ -1,6 +1,5 @@
 package com.example.model;
 
-import java.util.stream.IntStream;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,12 +8,13 @@ public class Deck {
 
     private List<Card>deck = new ArrayList<>(); 
 
-    public void generateDeck() {
-        int[] ranks = IntStream.rangeClosed(6, 14).toArray(); 
-
+    public void generateDeck(DeckType type) {
+        int minRank = type.getMinRank().getValue();
         for (Suit suit : Suit.values()) {
-            for (int r = 0; r < ranks.length; r++) {
-                deck.add(new Card(ranks[r], suit));
+            for (Rank rank : Rank.values()) {
+                if (rank.getValue() >= minRank) {
+                  deck.add(new Card(rank, suit));  
+                }
             }
         }
     }
