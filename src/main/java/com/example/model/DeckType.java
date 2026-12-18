@@ -2,7 +2,7 @@ package com.example.model;
 
 public enum DeckType {
     STANDARD(Rank.SIX),
-    FULL(Rank.ONE);
+    FULL(Rank.TWO);
 
     private final Rank minRank;
 

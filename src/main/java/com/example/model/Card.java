@@ -1,8 +1,6 @@
 package com.example.model;
 
 public class Card {
-    private static final String RESET = "\u001B[0m";
-
     private final Suit suit;
     private final Rank rank;
 
@@ -26,7 +24,7 @@ public class Card {
 
     @Override 
     public String toString() {
-        return suit.getColor() + rank.getSymbol() + suit.getSymbol() + RESET; 
+        return rank.getSymbol() + suit.getSymbol(); 
     }
 
     public Suit getSuit() {

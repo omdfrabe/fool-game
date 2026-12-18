@@ -61,7 +61,7 @@ public class GraphicalView extends Application {
     }
 
     public void hostGame() {
-        TextField portField = input("8898", 100);
+        TextField portField = input("8998", 100);
         goNext(screen("Host Game", true, true,
             portField,
             btn("Start Game", null)
@@ -70,7 +70,7 @@ public class GraphicalView extends Application {
 
     public void joinGame() {
         TextField ipField = input("", 200);
-        TextField portField = input("8898", 100);
+        TextField portField = input("8998", 100);
         goNext(screen("Join Game", true, true,
             ipField,
             portField,

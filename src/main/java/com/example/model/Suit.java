@@ -6,8 +6,6 @@ public enum Suit {
     DIAMONDS("♦", "\u001B[31m"),
     CLUBS("♣", "\u001B[90m");
 
-    private final String RESET = "\u001B[0m";
-
     private final String symbol;
     private final String color;
         
@@ -18,7 +16,7 @@ public enum Suit {
 
     @Override
     public String toString() {
-        return color + symbol + RESET;
+        return symbol;
     }
 
     public String getSymbol() {

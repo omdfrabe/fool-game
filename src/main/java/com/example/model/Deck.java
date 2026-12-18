@@ -15,6 +15,9 @@ public class Deck {
                 if (rank.getValue() >= minRank) {
                   deck.add(new Card(rank, suit));  
                 }
+                else {
+                    return;
+                }
             }
         }
     }

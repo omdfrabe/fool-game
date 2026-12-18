@@ -10,5 +10,7 @@ public interface PlayerStrategy {
     int chooseAttackCard(Hand hand, Card trumpCard, Deck deck, Table table);
     int chooseDefenseCard(Hand hand, Card attackCard, Card trumpCard, Deck deck, Table table);
 
-    default void onStateUpdate(Protocol.GameState state) {};
+    default void onStateUpdate(Protocol.GameState state) {
+        
+    };
 }

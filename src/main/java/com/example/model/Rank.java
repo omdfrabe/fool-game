@@ -13,8 +13,7 @@ public enum Rank {
     FIVE("5", 5),
     FOUR("4", 4),
     THREE("3", 3),
-    TWO("2", 2),
-    ONE("1", 1);
+    TWO("2", 2);
 
     private final String symbol;
     private final int value;
